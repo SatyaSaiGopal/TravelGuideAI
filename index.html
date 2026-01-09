@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanderlust AI - Verified Travel Guide</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hero {
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.3), var(--bg-dark)), url('hero.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow-2"></div>
+
+    <header id="main-header">
+        <div class="container">
+            <a href="#" class="logo">
+                <i class="fa-solid fa-paper-plane"></i>
+                Wanderlust<span>AI</span>
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-target="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-target="itinerary">Itinerary</a></li>
+                    <li><a href="#" class="nav-link" data-target="safety">Safety</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Home / Hero View -->
+    <main id="home-view" class="view-section active hero">
+        <div class="container hero-content">
+            <h1 class="hero-title">Ask anything about<br>your next trip...</h1>
+            <p class="hero-subtitle">Powered by verified travel data. No hallucinations, just real experiences.</p>
+
+            <div class="search-container dual-search">
+                <div class="input-group">
+                    <i class="fa-solid fa-location-dot input-icon"></i>
+                    <input type="text" class="search-box dual" placeholder="Where to? (e.g., Bali)" id="search-place">
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <i class="fa-solid fa-comment-dots input-icon"></i>
+                    <input type="text" class="search-box dual" placeholder="What do you want to know?" id="search-desc">
+                </div>
+                <button class="search-btn" id="search-trigger">
+                    ASK
+                </button>
+            </div>
+
+            <div class="quick-actions">
+                <div class="action-chip" onclick="fillSearch('Build me a 3-day itinerary for Kyoto')">
+                    <i class="fa-solid fa-map-location-dot"></i> Build Itinerary
+                </div>
+                <div class="action-chip" onclick="fillSearch('Best street food near Seminyak')">
+                    <i class="fa-solid fa-utensils"></i> Food near me
+                </div>
+                <div class="action-chip" onclick="fillSearch('Safety tips for Paris metro')">
+                    <i class="fa-solid fa-shield-halved"></i> Safety tips
+                </div>
+                <div class="action-chip" onclick="fillSearch('Transport guide for Tokyo')">
+                    <i class="fa-solid fa-train-subway"></i> Transport guide
+                </div>
+            </div>
+
+            <!-- RAG Result Container (Originally Hidden) -->
+            <div id="rag-result" class="glass-panel answer-card"
+                style="display: none; margin-top: 48px; opacity: 0; transform: translateY(20px);">
+                <div class="query-header">
+                    <div class="confidence-badge">
+                        <i class="fa-solid fa-check-circle"></i> Data Confidence: 92%
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: 92%"></div>
+                    </div>
+                </div>
+
+                <div class="answer-text" id="ai-answer-text">
+                    <!-- Text injected by JS -->
+                </div>
+
+                <div class="sources-panel">
+                    <h5 style="margin-bottom: 12px; color: var(--text-secondary);"><i class="fa-solid fa-database"></i>
+                        Verified Sources Used</h5>
+                    <div id="sources-list">
+                        <!-- Sources injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Grid (Only show when no result) -->
+            <div class="features-grid" id="features-grid">
+                <div class="glass-card feature-card">
+                    <i class="fa-solid fa-fingerprint card-icon"></i>
+                    <h3 class="card-title">Verified Data</h3>
+                    <p class="card-desc">Every recommendation is grounded in real-world travel logs and official
+                        advisories. Zero hallucinations.</p>
+                </div>
+                <div class="glass-card feature-card">
+                    <i class="fa-solid fa-shield-heart card-icon"></i>
+                    <h3 class="card-title">Safety First</h3>
+                    <p class="card-desc">Real-time safety alerts and local scam warnings to keep your journey secure and
+                        stress-free.</p>
+                </div>
+                <div class="glass-card feature-card">
+                    <i class="fa-solid fa-clock card-icon"></i>
+                    <h3 class="card-title">Smart Itineraries</h3>
+                    <p class="card-desc">Generate optimized day-by-day plans that respect your pace, budget, and
+                        interests in seconds.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Itinerary Builder View -->
+    <section id="itinerary-view" class="view-section container">
+        <h2 class="hero-title" style="font-size: 42px; margin-bottom: 32px;">Smart Itinerary Builder</h2>
+
+        <div class="itinerary-container">
+            <!-- Controls -->
+            <div class="glass-panel controls-panel" style="padding: 24px;">
+                <div class="control-group">
+                    <label class="control-label">Destination</label>
+                    <input type="text" class="search-box" value="Bali, Indonesia"
+                        style="padding: 12px; font-size: 16px;">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Duration: <span id="days-display">3</span> Days</label>
+                    <div class="slider-container">
+                        <input type="range" min="1" max="14" value="3" id="days-slider">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Pace</label>
+                    <div class="quick-actions" style="gap: 8px;">
+                        <button class="action-chip active">Balanced</button>
+                        <button class="action-chip">Relaxed</button>
+                        <button class="action-chip">Fast</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Budget</label>
+                    <div class="slider-container">
+                        <span>$</span>
+                        <input type="range" min="1" max="5" value="3">
+                        <span>$$$$$</span>
+                    </div>
+                </div>
+
+                <button class="search-btn"
+                    style="position: relative; width: 100%; justify-content: center; margin-top: 24px;">
+                    Generate Plan
+                </button>
+            </div>
+
+            <!-- Timeline -->
+            <div class="timeline-view">
+                <div class="day-card glass-card" style="padding: 24px;">
+                    <div class="day-header">
+                        <h3>Day 1: Cultural Immersion</h3>
+                        <span class="badge badge-verified">Verified Route</span>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-time">09:00</div>
+                        <div class="activity-content">
+                            <h4>Visit Ulun Danu Beratan Temple</h4>
+                            <div class="activity-meta">
+                                <span><i class="fa-solid fa-location-dot"></i> Bedugul</span>
+                                <span><i class="fa-solid fa-star"></i> Must See</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-time">13:00</div>
+                        <div class="activity-content">
+                            <h4>Lunch at Local Warung</h4>
+                            <div class="activity-meta">
+                                <span><i class="fa-solid fa-utensils"></i> Authentic cuisine</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <img src="bali.png" alt="Bali Temple"
+                        style="width: 100%; height: 200px; object-fit: cover; border-radius: 12px; margin-top: 16px;">
+                </div>
+
+                <div class="day-card glass-card" style="padding: 24px;">
+                    <div class="day-header">
+                        <h3>Day 2: Beach & Relaxation</h3>
+                        <span class="badge badge-verified">Verified Route</span>
+                    </div>
+                    <!-- Placeholder activities -->
+                    <div class="activity-item">
+                        <div class="activity-time">10:00</div>
+                        <div class="activity-content">
+                            <h4>Seminyak Beach Walk</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Safety View -->
+    <section id="safety-view" class="view-section container">
+        <h2 class="hero-title" style="font-size: 42px; margin-bottom: 32px;">Safety & Advisories</h2>
+
+        <div class="safety-grid">
+            <div class="glass-card safety-card warning">
+                <div class="safety-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div>
+                    <h3 class="card-title">Seasonal Warning: Rainy Season</h3>
+                    <p class="card-desc">November to March is the wet season. Expect heavy showers. Pack waterproof gear
+                        and bug spray.</p>
+                    <div style="margin-top: 12px;">
+                        <span class="badge badge-verified">Source: Meteorology Dept</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card safety-card danger">
+                <div class="safety-icon"><i class="fa-solid fa-ban"></i></div>
+                <div>
+                    <h3 class="card-title">Transport Scam Alert</h3>
+                    <p class="card-desc">Avoid unofficial "Blue Bird" looking taxis. Only use the official Blue Bird app
+                        or Grab/Gojek to avoid rigged meters.</p>
+                    <div style="margin-top: 12px;">
+                        <span class="badge badge-verified">Source: Tourist Police Advisory</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card safety-card info">
+                <div class="safety-icon"><i class="fa-solid fa-mask-face"></i></div>
+                <div>
+                    <h3 class="card-title">Health Advisory</h3>
+                    <p class="card-desc">"Bali Belly" is common. Drink only bottled water and avoid ice in street
+                        drinks.</p>
+                </div>
+            </div>
+
+            <!-- Map Preview -->
+            <div class="glass-card safety-card" style="padding: 0; overflow: hidden; height: 300px;">
+                <img src="map.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Safety Map">
+                <div
+                    style="position: absolute; bottom: 16px; left: 16px; background: rgba(0,0,0,0.7); padding: 8px 12px; border-radius: 8px;">
+                    <i class="fa-solid fa-map"></i> Safe Zones Map
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
