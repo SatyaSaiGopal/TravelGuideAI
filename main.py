@@ -30,7 +30,7 @@ class ChatRequest(BaseModel):
 # 1. CONFIGURATION
 # ==============================
 
-API_KEY = "AIzaSyBGzMcBedVsEuFZM5FCrS6wIUIIki3nCmQ"
+API_KEY = "YOUR_API_KEY"
 client = genai.Client(api_key=API_KEY)
 
 
